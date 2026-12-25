@@ -1,0 +1,208 @@
+﻿<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>تفعيل النظام - AhramGame</title>
+    <script src="/js/theme.js"></script>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Tahoma, Arial, sans-serif;
+            background: #f4f6f5;
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .box {
+            background: #fff;
+            width: 360px;
+            padding: 32px;
+            border-radius: 14px;
+            box-shadow: 0 6px 24px rgba(0,0,0,.08);
+            text-align: center;
+        }
+
+            .box h1 {
+                margin: 0 0 6px;
+                font-size: 1.4rem;
+                color: #1e3a8a;
+            }
+
+            .box p.sub {
+                margin: 0 0 24px;
+                color: #6b7280;
+                font-size: .9rem;
+            }
+
+            .box label {
+                display: block;
+                text-align: right;
+                margin-bottom: 6px;
+                color: #374151;
+                font-size: .9rem;
+            }
+
+            .box input {
+                width: 100%;
+                padding: 10px 12px;
+                margin-bottom: 16px;
+                border: 1px solid #d1d5db;
+                border-radius: 8px;
+                font-size: 1rem;
+                font-weight: 700;
+                font-family: Tahoma, Arial, sans-serif;
+            }
+
+            .box button {
+                width: 100%;
+                padding: 11px;
+                background: #1e3a8a;
+                color: #fff;
+                border: 0;
+                border-radius: 8px;
+                font-size: 1rem;
+                cursor: pointer;
+            }
+
+                .box button:hover {
+                    background: #16305f;
+                }
+
+        #step1Msg, #step2Msg {
+            color: #991b1b;
+            min-height: 1.2em;
+            margin-top: 10px;
+            font-size: .9rem;
+        }
+
+        .step {
+            display: none;
+        }
+
+            .step.active {
+                display: block;
+            }
+    </style>
+</head>
+<body>
+    <div class="box">
+        <h1>AhramGame</h1>
+        <p class="sub">تفعيل النظام لأول مرة</p>
+
+        <div class="step active" id="step1">
+            <form id="codeForm">
+                <label>رمز تفعيل المركز</label>
+                <input id="activationCode" autocomplete="off">
+                <button type="submit">تحقق من الرمز</button>
+                <p id="step1Msg"></p>
+            </form>
+        </div>
+
+        <div class="step" id="step2">
+            <form id="adminForm" autocomplete="off">
+                <label>اسم المستخدم (مدير)</label>
+                <input id="adminUserName" autocomplete="off" value="">
+                <label>كلمة السر</label>
+                <input id="adminPassword" type="password" autocomplete="new-password" value="">
+                <button type="submit">إنشاء الحساب وتفعيل النظام</button>
+                <p id="step2Msg"></p>
+            </form>
+        </div>
+    </div>
+
+    <script>
+                // @ts-nocheck
+                (function () {
+                    /** @param {string} id @returns {HTMLInputElement} */
+                    function asInput(id) { return /** @type {HTMLInputElement} */ (document.getElementById(id)); }
+                    /** @param {string} id @returns {HTMLElement} */
+                    function asEl(id) { return /** @type {HTMLElement} */ (document.getElementById(id)); }
+
+                    let verifiedCode = "";
+
+                    // إذا النظام مفعّل أصلاً، ما داعي لهذي الصفحة - روح لصفحة الدخول
+                    (async () => {
+                        try {
+                            const res = await fetch("/api/Setup/status");
+                            if (res.ok) {
+                                const d = await res.json();
+                                if (!d.needsSetup) { location.replace("/login/login.html"); return; }
+                            }
+                        } catch (e) { /* استمر بعرض الصفحة */ }
+                    })();
+
+                    // يفرغ كل الخانات فور فتح الصفحة، حتى لو المتصفح حاول يعبيهن تلقائي
+                    function clearFields() {
+                        asInput("activationCode").value = "";
+                        asInput("adminUserName").value = "";
+                        asInput("adminPassword").value = "";
+                    }
+                    window.addEventListener("pageshow", clearFields);
+                    clearFields();
+                    setTimeout(clearFields, 50);
+                    setTimeout(clearFields, 300);
+                    setTimeout(clearFields, 800);
+
+                    asEl("codeForm").addEventListener("submit", async (e) => {
+                        e.preventDefault();
+                        const code = asInput("activationCode").value.trim();
+                        const msg = asEl("step1Msg");
+                        msg.textContent = "";
+
+                        if (!code) { msg.textContent = "اكتب رمز التفعيل"; return; }
+
+                        try {
+                            const res = await fetch("/api/Setup/verify-code", {
+                                method: "POST",
+                                headers: { "Content-Type": "application/json" },
+                                body: JSON.stringify({ code })
+                            });
+                            if (res.ok) {
+                                verifiedCode = code;
+                                asEl("step1").classList.remove("active");
+                                asEl("step2").classList.add("active");
+                            } else {
+                                const t = await res.text();
+                                msg.textContent = t || "رمز التفعيل غير صحيح";
+                            }
+                        } catch (err) {
+                            msg.textContent = "تعذر الاتصال: " + err;
+                        }
+                    });
+
+                    asEl("adminForm").addEventListener("submit", async (e) => {
+                        e.preventDefault();
+                        const userName = asInput("adminUserName").value.trim();
+                        const password = asInput("adminPassword").value;
+                        const msg = asEl("step2Msg");
+                        msg.textContent = "";
+
+                        if (!userName || !password) { msg.textContent = "اسم المستخدم وكلمة السر مطلوبين"; return; }
+
+                        try {
+                            const res = await fetch("/api/Setup/complete", {
+                                method: "POST",
+                                headers: { "Content-Type": "application/json" },
+                                body: JSON.stringify({ code: verifiedCode, userName, password })
+                            });
+                            if (res.ok) {
+                                location.href = "/login/login.html";
+                            } else {
+                                const t = await res.text();
+                                msg.textContent = t || "صار خطأ";
+                            }
+                        } catch (err) {
+                            msg.textContent = "تعذر الاتصال: " + err;
+                        }
+                    });
+                })();
+    </script>
+</body>
+</html>

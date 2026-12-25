@@ -1,0 +1,12 @@
+﻿{
+  "compilerOptions": {
+    "allowJs": true,
+    "checkJs": false
+  },
+  "exclude": [
+    "wwwroot/**",
+    "bin/**",
+    "obj/**",
+    "node_modules/**"
+  ]
+}

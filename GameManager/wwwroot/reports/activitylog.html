@@ -1,0 +1,184 @@
+﻿<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>سجل الحركات - AhramGame</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: 'Segoe UI', Tahoma, Arial, sans-serif;
+            font-weight: 600;
+            display: flex;
+            height: 100vh;
+            background: #f4f6f5;
+        }
+
+        aside {
+            width: 220px;
+            background: #1e3a8a;
+            color: #fff;
+            display: flex;
+            flex-direction: column;
+            padding: 20px 0;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 24px;
+        }
+
+            .brand img {
+                width: 36px;
+                height: 36px;
+                border-radius: 8px;
+            }
+
+            .brand span {
+                font-size: 1.1rem;
+                font-weight: 700;
+            }
+
+        aside a {
+            color: #fff;
+            text-decoration: none;
+            padding: 14px 20px;
+            display: block;
+        }
+
+            aside a:hover, aside a.active {
+                background: rgba(255,255,255,.15);
+            }
+
+        .who {
+            text-align: center;
+            margin: 0 0 10px;
+            opacity: .85;
+        }
+
+        #logout {
+            margin: 0 20px;
+            padding: 10px;
+            background: rgba(255,255,255,.15);
+            color: #fff;
+            border: 0;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+            #logout:hover {
+                background: rgba(255,255,255,.25);
+            }
+
+        main {
+            flex: 1;
+            padding: 24px;
+            overflow-y: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: #fff;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        th, td {
+            padding: 10px 12px;
+            text-align: center;
+            border-bottom: 1px solid #e5e7eb;
+            font-size: .95rem;
+        }
+
+        th {
+            background: #f4f6f5;
+        }
+
+        .action {
+            font-weight: 700;
+            color: #1e3a8a;
+        }
+
+        .details {
+            color: #6b7280;
+        }
+    </style>
+</head>
+<body>
+    <aside>
+        <div class="brand">
+            <img src="/images/logo.jpg" alt="logo">
+            <span>AhramGame</span>
+        </div>
+        <a href="/home/home.html">الرئيسية</a>
+        <a href="/games/games.html">الألعاب</a>
+        <a href="/reports/salesreport.html">التقارير</a>
+        <a class="active" href="/reports/activitylog.html">سجل الحركات</a>
+        <a href="/users/users.html">المستخدمين</a>
+        <a href="/settings/settings.html">الإعدادات</a>
+        <div style="flex:1"></div>
+        <p id="userName" class="who"></p>
+        <button id="logout">تسجيل الخروج</button>
+    </aside>
+
+    <main>
+        <table>
+            <thead>
+                <tr><th>التاريخ</th><th>الوقت</th><th>المستخدم</th><th>الحركة</th><th>التفاصيل</th></tr>
+            </thead>
+            <tbody id="rows"></tbody>
+        </table>
+    </main>
+
+    <script>
+                // @ts-nocheck
+                (function () {
+                    async function loadLogs() {
+                        const res = await fetch("/api/ActivityLog");
+                        if (res.status === 401) { location.replace("/login/login.html"); return; }
+                        const logs = await res.json();
+
+                        const tbody = document.getElementById("rows");
+                        tbody.innerHTML = "";
+                        logs.forEach(l => {
+                            const d = new Date(l.date);
+                            const tr = document.createElement("tr");
+                            tr.innerHTML = `
+                                <td>${d.toLocaleDateString("en-US")}</td>
+                                <td>${d.toLocaleTimeString("en-US")}</td>
+                                <td>${l.userName}</td>
+                                <td class="action">${l.action}</td>
+                                <td class="details">${l.details || ""}</td>
+                            `;
+                            tbody.appendChild(tr);
+                        });
+                    }
+
+                    const logoutBtn = document.getElementById("logout");
+                    if (logoutBtn) logoutBtn.onclick = async () => {
+                        await fetch("/api/Auth/logout", { method: "POST" });
+                        location.replace("/login/login.html");
+                    };
+
+                    (async () => {
+                        const res = await fetch("/api/Auth/me");
+                        if (res.status === 401) { location.replace("/login/login.html"); return; }
+                        const me = await res.json();
+                        const userEl = document.getElementById("userName");
+                        if (userEl) userEl.textContent = me.userName;
+                    })();
+
+                    loadLogs();
+                })();
+    </script>
+</body>
+</html>

@@ -1,0 +1,456 @@
+﻿<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>مبيعات الألعاب - AhramGame</title>
+    <script src="/js/theme.js"></script>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: 'Segoe UI', Tahoma, Arial, sans-serif;
+            font-weight: 600;
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            background: #f4f6f5;
+        }
+
+        header {
+            background: #1e3a8a;
+            color: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 12px 20px;
+        }
+
+            header a {
+                color: #fff;
+                text-decoration: none;
+                background: rgba(255,255,255,.15);
+                padding: 8px 16px;
+                border-radius: 8px;
+            }
+
+        .wrap {
+            flex: 1;
+            display: flex;
+            overflow: hidden;
+        }
+
+        /* يمين: الفئات - ثابتة دائما */
+        .categories {
+            width: 330px;
+            background: #fff;
+            border-left: 1px solid #e5e7eb;
+            padding: 14px;
+            overflow-y: auto;
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            align-content: start;
+        }
+
+        .catTile {
+            background: #f4f6f5;
+            border: 2px solid transparent;
+            border-radius: 10px;
+            padding: 16px 6px;
+            text-align: center;
+            cursor: pointer;
+            font-family: inherit;
+            font-weight: 700;
+            font-size: .95rem;
+        }
+
+            .catTile:hover {
+                background: #e5e7eb;
+            }
+
+            .catTile.active {
+                border-color: #1e3a8a;
+                background: #dbeafe;
+                color: #1e3a8a;
+            }
+
+        /* الوسط: ألعاب الفئة المختارة */
+        .games {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+        }
+
+            .games .placeholder {
+                color: #9ca3af;
+                text-align: center;
+                margin-top: 60px;
+                font-size: 1.1rem;
+            }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+            gap: 14px;
+        }
+
+        .tile {
+            background: #fff;
+            border-radius: 12px;
+            padding: 18px 10px;
+            text-align: center;
+            cursor: pointer;
+            box-shadow: 0 3px 10px rgba(0,0,0,.06);
+            border: 0;
+            font-family: inherit;
+            font-weight: 700;
+        }
+
+            .tile:hover {
+                box-shadow: 0 6px 18px rgba(0,0,0,.12);
+            }
+
+            .tile .price {
+                display: block;
+                margin-top: 6px;
+                color: #6b7280;
+                font-weight: 600;
+                font-size: .85rem;
+            }
+
+        /* يسار: الفاتورة */
+        .order {
+            width: 360px;
+            background: #fff;
+            display: flex;
+            flex-direction: column;
+            border-right: 1px solid #e5e7eb;
+        }
+
+            .order table {
+                width: 100%;
+                border-collapse: collapse;
+            }
+
+            .order th, .order td {
+                padding: 8px 10px;
+                text-align: center;
+                border-bottom: 1px solid #e5e7eb;
+                font-size: .95rem;
+            }
+
+            .order .rows {
+                flex: 1;
+                overflow-y: auto;
+            }
+
+            .order .totalRow {
+                padding: 14px 20px;
+                display: flex;
+                justify-content: space-between;
+                font-size: 1.2rem;
+                border-top: 2px solid #1e3a8a;
+            }
+
+            .order .actions {
+                padding: 14px 20px;
+                display: flex;
+                gap: 10px;
+            }
+
+            .order button.print {
+                flex: 1;
+                padding: 12px;
+                background: #1e3a8a;
+                color: #fff;
+                border: 0;
+                border-radius: 8px;
+                cursor: pointer;
+                font-weight: 700;
+            }
+
+            .order button.clear {
+                padding: 12px 16px;
+                background: #991b1b;
+                color: #fff;
+                border: 0;
+                border-radius: 8px;
+                cursor: pointer;
+            }
+
+            .order button.delSale {
+                display: none;
+                width: 100%;
+                margin: 0 20px 14px;
+                padding: 10px;
+                background: #fff;
+                color: #991b1b;
+                border: 2px solid #991b1b;
+                border-radius: 8px;
+                cursor: pointer;
+                font-weight: 700;
+            }
+
+        .qtyBtn {
+            width: 26px;
+            height: 26px;
+            border: 1px solid #d1d5db;
+            background: #f4f6f5;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <a href="/games/games.html">⟵ رجوع</a>
+        <span id="pageTitle">مبيعات الألعاب</span>
+    </header>
+
+    <div class="wrap">
+        <!-- يمين: الفئات -->
+        <div class="categories" id="categoriesCol"></div>
+
+        <!-- الوسط: الألعاب -->
+        <div class="games" id="gamesCol">
+            <p class="placeholder">اختر فئة من اليمين لعرض الألعاب</p>
+        </div>
+
+        <!-- يسار: الفاتورة -->
+        <div class="order">
+            <div class="rows">
+                <table>
+                    <thead><tr><th>اللعبة</th><th>الكمية</th><th>السعر</th><th></th></tr></thead>
+                    <tbody id="orderRows"></tbody>
+                </table>
+            </div>
+            <div class="totalRow">
+                <span>المجموع</span>
+                <span id="total">0</span>
+            </div>
+            <div class="actions">
+                <button class="print" id="printBtn">طباعة التذكرة</button>
+                <button class="clear" id="clearBtn">مسح</button>
+            </div>
+            <button class="delSale" id="deleteBtn">حذف الفاتورة نهائياً</button>
+        </div>
+    </div>
+
+    <script>
+                        // @ts-nocheck
+                        (function () {
+                            let order = [];
+                            let categories = [];
+                            let activeCategoryId = null;
+
+                            const params = new URLSearchParams(location.search);
+                            let editingSaleId = params.get("saleId") ? Number(params.get("saleId")) : null;
+                            let isAdmin = false;
+
+                            function renderOrder() {
+                                const tbody = document.getElementById("orderRows");
+                                tbody.innerHTML = "";
+                                let total = 0;
+                                order.forEach((item, idx) => {
+                                    total += item.price * item.qty;
+                                    const tr = document.createElement("tr");
+                                    tr.innerHTML = `
+                                        <td>${item.name}</td>
+                                        <td>
+                                            <button class="qtyBtn" data-idx="${idx}" data-dir="-1">-</button>
+                                            ${item.qty}
+                                            <button class="qtyBtn" data-idx="${idx}" data-dir="1">+</button>
+                                        </td>
+                                        <td>${item.price * item.qty}</td>
+                                        <td><button class="qtyBtn" data-idx="${idx}" data-dir="remove">✕</button></td>
+                                    `;
+                                    tbody.appendChild(tr);
+                                });
+                                document.getElementById("total").textContent = total;
+                            }
+
+                            document.getElementById("orderRows").addEventListener("click", (e) => {
+                                const btn = e.target.closest(".qtyBtn");
+                                if (!btn) return;
+                                const idx = Number(btn.dataset.idx);
+                                const dir = btn.dataset.dir;
+                                if (dir === "remove") {
+                                    order.splice(idx, 1);
+                                } else {
+                                    order[idx].qty += Number(dir);
+                                    if (order[idx].qty <= 0) order.splice(idx, 1);
+                                }
+                                renderOrder();
+                            });
+
+                            function addToOrder(game) {
+                                const existing = order.find(o => o.id === game.id);
+                                if (existing) existing.qty++;
+                                else order.push({ id: game.id, name: game.name, price: game.price, qty: 1 });
+                                renderOrder();
+                            }
+
+                            document.getElementById("clearBtn").onclick = () => { order = []; renderOrder(); };
+
+                            document.getElementById("printBtn").onclick = async () => {
+                                if (order.length === 0) { alert("لا توجد عناصر بالفاتورة"); return; }
+
+                                const items = order.map(o => ({ gameId: o.id, name: o.name, price: o.price, qty: o.qty }));
+
+                                let invoiceNo;
+                                if (editingSaleId) {
+                                    const res = await fetch("/api/Sales/" + editingSaleId, {
+                                        method: "PUT",
+                                        headers: { "Content-Type": "application/json" },
+                                        body: JSON.stringify({ items })
+                                    });
+                                    if (!res.ok) { alert("صار خطأ بحفظ التعديل"); return; }
+                                    invoiceNo = editingSaleId;
+                                } else {
+                                    const res = await fetch("/api/Sales", {
+                                        method: "POST",
+                                        headers: { "Content-Type": "application/json" },
+                                        body: JSON.stringify({ items })
+                                    });
+                                    if (!res.ok) { alert("صار خطأ بحفظ الفاتورة"); return; }
+                                    const saved = await res.json();
+                                    invoiceNo = saved.id;
+                                }
+
+                                const total = items.reduce((sum, i) => sum + i.price * i.qty, 0);
+                                const now = new Date();
+
+                                const logoUrl = location.origin + "/images/store-logo.jpg";
+                                const fallbackLogoUrl = location.origin + "/images/logo.jpg";
+                                let storeName = "AhramGame";
+                                let storePhone = "";
+                                try {
+                                    const sRes = await fetch("/api/Settings");
+                                    if (sRes.ok) {
+                                        const s = await sRes.json();
+                                        if (s.storeName) storeName = s.storeName;
+                                        if (s.phone) storePhone = s.phone;
+                                    }
+                                } catch (e) { /* استمر بالاسم الافتراضي */ }
+
+                                const win = window.open("", "", "width=320,height=600");
+                                win.document.write(`
+                                    <html dir="rtl"><head><meta charset="utf-8">
+                                    <style>
+                                        @page { size: 80mm auto; margin: 0; }
+                                        * { box-sizing: border-box; }
+                                        html, body { width: 80mm; }
+                                        body { font-family: Tahoma, Arial, sans-serif; margin:0; padding:10px; }
+                                        .logoBox { text-align:center; margin-bottom:6px; }
+                                        .logoBox img { max-width:70px; max-height:70px; object-fit:contain; }
+                                        h2 { text-align:center; margin:0 0 6px; }
+                                        .invoiceNo { text-align:center; font-size:26px; font-weight:bold; margin:4px 0 8px; }
+                                        .line { display:flex; justify-content:space-between; font-size:13px; margin:4px 0; }
+                                        hr { border:none; border-top:1px dashed #000; }
+                                        .total { font-weight:bold; font-size:16px; display:flex; justify-content:space-between; margin-top:8px; }
+                                        .center { text-align:center; font-size:12px; }
+                                    </style></head><body>
+                                    <div class="logoBox"><img src="${logoUrl}" onerror="this.src='${fallbackLogoUrl}'" alt="logo"></div>
+                                    <h2>${storeName}</h2>
+                                    ${storePhone ? `<div class="center">${storePhone}</div>` : ""}
+                                    <div class="invoiceNo">فاتورة رقم ${invoiceNo}</div>
+                                    <div class="center">${now.toLocaleDateString("en-US")} ${now.toLocaleTimeString("en-US")}</div>
+                                    <hr>
+                                    ${items.map(i => `<div class="line"><span>${i.name} × ${i.qty}</span><span>${i.price * i.qty}</span></div>`).join("")}
+                                    <hr>
+                                    <div class="total"><span>المجموع</span><span>${total}</span></div>
+                                    <div class="center" style="margin-top:10px">شكراً لزيارتكم</div>
+                                    <\/body><\/html>
+                                `);
+                                win.document.close();
+                                win.print();
+
+                                if (editingSaleId) {
+                                    location.href = "/reports/salesreport.html";
+                                    return;
+                                }
+
+                                order = [];
+                                renderOrder();
+                            };
+
+                            document.getElementById("deleteBtn").onclick = async () => {
+                                if (!editingSaleId) return;
+                                if (!confirm("حذف هذه الفاتورة نهائياً؟")) return;
+                                await fetch("/api/Sales/" + editingSaleId, { method: "DELETE" });
+                                location.href = "/reports/salesreport.html";
+                            };
+
+                            function renderCategories() {
+                                const col = document.getElementById("categoriesCol");
+                                col.innerHTML = "";
+                                categories.forEach(c => {
+                                    const b = document.createElement("button");
+                                    b.className = "catTile" + (c.id === activeCategoryId ? " active" : "");
+                                    b.textContent = c.name;
+                                    b.onclick = () => selectCategory(c.id);
+                                    col.appendChild(b);
+                                });
+                            }
+
+                            async function loadCategories() {
+                                const res = await fetch("/api/Games/categories");
+                                if (res.status === 401) { location.replace("/login/login.html"); return; }
+                                categories = await res.json();
+                                renderCategories();
+                            }
+
+                            async function selectCategory(categoryId) {
+                                activeCategoryId = categoryId;
+                                renderCategories();
+                                const res = await fetch("/api/Games/byCategory/" + categoryId);
+                                const games = await res.json();
+                                const gamesCol = document.getElementById("gamesCol");
+                                if (games.length === 0) {
+                                    gamesCol.innerHTML = '<p class="placeholder">لا توجد ألعاب بهذه الفئة</p>';
+                                    return;
+                                }
+                                const grid = document.createElement("div");
+                                grid.className = "grid";
+                                games.forEach(g => {
+                                    const b = document.createElement("button");
+                                    b.className = "tile";
+                                    b.innerHTML = g.name + `<span class="price">${g.price} د.ع</span>`;
+                                    b.onclick = () => addToOrder(g);
+                                    grid.appendChild(b);
+                                });
+                                gamesCol.innerHTML = "";
+                                gamesCol.appendChild(grid);
+                            }
+
+                            async function init() {
+                                const meRes = await fetch("/api/Auth/me");
+                                if (meRes.status === 401) { location.replace("/login/login.html"); return; }
+                                const me = await meRes.json();
+                                isAdmin = me.role === "Admin";
+
+                                if (editingSaleId) {
+                                    document.getElementById("pageTitle").textContent = "تعديل فاتورة #" + editingSaleId;
+                                    document.getElementById("printBtn").textContent = "حفظ التعديل وطباعة";
+                                    if (isAdmin) document.getElementById("deleteBtn").style.display = "block";
+
+                                    const res = await fetch("/api/Sales/" + editingSaleId);
+                                    if (res.ok) {
+                                        const sale = await res.json();
+                                        order = sale.items.map(i => ({ id: i.gameId, name: i.name, price: i.price, qty: i.qty }));
+                                        renderOrder();
+                                    }
+                                }
+
+                                loadCategories();
+                            }
+
+                            init();
+                        })();
+    </script>
+</body>
+</html>

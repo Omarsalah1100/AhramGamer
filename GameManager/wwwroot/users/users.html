@@ -1,0 +1,340 @@
+﻿<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>المستخدمين - AhramGame</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: 'Segoe UI', Tahoma, Arial, sans-serif;
+            font-weight: 600;
+            display: flex;
+            height: 100vh;
+            background: #f4f6f5;
+        }
+
+        aside {
+            width: 220px;
+            background: #1e3a8a;
+            color: #fff;
+            display: flex;
+            flex-direction: column;
+            padding: 20px 0;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 24px;
+        }
+
+            .brand img {
+                width: 36px;
+                height: 36px;
+                border-radius: 8px;
+            }
+
+            .brand span {
+                font-size: 1.1rem;
+                font-weight: 700;
+            }
+
+        aside a {
+            color: #fff;
+            text-decoration: none;
+            padding: 14px 20px;
+            display: block;
+        }
+
+            aside a:hover, aside a.active {
+                background: rgba(255,255,255,.15);
+            }
+
+        .who {
+            text-align: center;
+            margin: 0 0 10px;
+            opacity: .85;
+        }
+
+        #logout {
+            margin: 0 20px;
+            padding: 10px;
+            background: rgba(255,255,255,.15);
+            color: #fff;
+            border: 0;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+            #logout:hover {
+                background: rgba(255,255,255,.25);
+            }
+
+        main {
+            flex: 1;
+            padding: 24px;
+            overflow-y: auto;
+        }
+
+        .addBox {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            background: #fff;
+            padding: 16px;
+            border-radius: 10px;
+            box-shadow: 0 3px 10px rgba(0,0,0,.05);
+            flex-wrap: wrap;
+            align-items: flex-end;
+        }
+
+            .addBox .field {
+                display: flex;
+                flex-direction: column;
+                gap: 4px;
+            }
+
+            .addBox label {
+                font-size: .85rem;
+                color: #6b7280;
+            }
+
+            .addBox input, .addBox select {
+                padding: 8px 10px;
+                border: 1px solid #d1d5db;
+                border-radius: 8px;
+                font-family: inherit;
+                min-width: 160px;
+            }
+
+            .addBox button {
+                padding: 10px 20px;
+                background: #1e3a8a;
+                color: #fff;
+                border: 0;
+                border-radius: 8px;
+                cursor: pointer;
+                font-weight: 700;
+            }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: #fff;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        th, td {
+            padding: 10px 12px;
+            text-align: center;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        th {
+            background: #f4f6f5;
+        }
+
+        td button {
+            border: 0;
+            background: none;
+            cursor: pointer;
+            font-size: .95rem;
+            padding: 4px 8px;
+            border-radius: 6px;
+        }
+
+            td button.edit {
+                color: #1e3a8a;
+            }
+
+            td button.del {
+                color: #991b1b;
+            }
+
+        .inactive {
+            color: #9ca3af;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 3px 10px;
+            border-radius: 20px;
+            font-size: .8rem;
+        }
+
+            .badge.active {
+                background: #dcfce7;
+                color: #166534;
+            }
+
+            .badge.inactive {
+                background: #fee2e2;
+                color: #991b1b;
+            }
+    </style>
+</head>
+<body>
+    <aside>
+        <div class="brand">
+            <img src="/images/logo.jpg" alt="logo">
+            <span>AhramGame</span>
+        </div>
+        <a href="/home/home.html">الرئيسية</a>
+        <a href="/games/games.html">الألعاب</a>
+        <a href="/reports/salesreport.html">التقارير</a>
+        <a href="/reports/activitylog.html">سجل الحركات</a>
+        <a class="active" href="/users/users.html">المستخدمين</a>
+        <a href="/settings/settings.html">الإعدادات</a>
+        <div style="flex:1"></div>
+        <p id="userName" class="who"></p>
+        <button id="logout">تسجيل الخروج</button>
+    </aside>
+
+    <main>
+        <div class="addBox">
+            <div class="field">
+                <label>اسم المستخدم</label>
+                <input type="text" id="uName">
+            </div>
+            <div class="field">
+                <label>كلمة السر</label>
+                <input type="text" id="uPass" placeholder="أي طول">
+            </div>
+            <div class="field">
+                <label>الصلاحية</label>
+                <select id="uRole">
+                    <option value="Admin">مدير</option>
+                    <option value="Cashier">موظف</option>
+                </select>
+            </div>
+            <button id="saveUserBtn">إضافة مستخدم</button>
+        </div>
+
+        <table>
+            <thead><tr><th>اسم المستخدم</th><th>الصلاحية</th><th>الحالة</th><th></th></tr></thead>
+            <tbody id="usersRows"></tbody>
+        </table>
+    </main>
+
+    <script>
+                // @ts-nocheck
+                (function () {
+                    let users = [];
+                    let editingUserId = null;
+
+                    async function loadUsers() {
+                        const res = await fetch("/api/Users");
+                        if (res.status === 401) { location.replace("/login/login.html"); return; }
+                        users = await res.json();
+                        renderUsers();
+                    }
+
+                    function renderUsers() {
+                        const tbody = document.getElementById("usersRows");
+                        tbody.innerHTML = "";
+                        users.forEach(u => {
+                            const tr = document.createElement("tr");
+                            if (!u.isActive) tr.classList.add("inactive");
+                            tr.innerHTML = `
+                                <td>${u.userName}</td>
+                                <td>${u.role === "Admin" ? "مدير" : "موظف"}</td>
+                                <td><span class="badge ${u.isActive ? "active" : "inactive"}">${u.isActive ? "فعال" : "موقوف"}</span></td>
+                                <td>
+                                    <button class="edit" data-id="${u.id}">تعديل</button>
+                                    <button class="del" data-id="${u.id}">${u.isActive ? "إيقاف" : "تفعيل"}</button>
+                                </td>
+                            `;
+                            tbody.appendChild(tr);
+                        });
+
+                        tbody.querySelectorAll(".edit").forEach(btn => {
+                            btn.onclick = () => {
+                                const id = Number(btn.dataset.id);
+                                const u = users.find(x => x.id === id);
+                                if (!u) return;
+                                editingUserId = id;
+                                document.getElementById("uName").value = u.userName;
+                                document.getElementById("uPass").value = "";
+                                document.getElementById("uPass").placeholder = "اتركه فارغ لعدم التغيير";
+                                document.getElementById("uRole").value = u.role;
+                                document.getElementById("saveUserBtn").textContent = "حفظ التعديل";
+                            };
+                        });
+
+                        tbody.querySelectorAll(".del").forEach(btn => {
+                            btn.onclick = async () => {
+                                const id = Number(btn.dataset.id);
+                                const u = users.find(x => x.id === id);
+                                if (!u) return;
+                                if (u.isActive) {
+                                    if (!confirm("إيقاف هذا المستخدم؟")) return;
+                                    await fetch("/api/Users/" + id, { method: "DELETE" });
+                                } else {
+                                    await fetch("/api/Users/" + id, {
+                                        method: "PUT",
+                                        headers: { "Content-Type": "application/json" },
+                                        body: JSON.stringify({ userName: u.userName, password: null, role: u.role, isActive: true })
+                                    });
+                                }
+                                loadUsers();
+                            };
+                        });
+                    }
+
+                    document.getElementById("saveUserBtn").onclick = async () => {
+                        const userName = document.getElementById("uName").value.trim();
+                        const password = document.getElementById("uPass").value;
+                        const role = document.getElementById("uRole").value;
+                        if (!userName) return;
+
+                        if (editingUserId) {
+                            await fetch("/api/Users/" + editingUserId, {
+                                method: "PUT",
+                                headers: { "Content-Type": "application/json" },
+                                body: JSON.stringify({ userName, password: password || null, role, isActive: true })
+                            });
+                            editingUserId = null;
+                            document.getElementById("saveUserBtn").textContent = "إضافة مستخدم";
+                            document.getElementById("uPass").placeholder = "أي طول";
+                        } else {
+                            if (!password) { alert("لازم تدخل كلمة سر للمستخدم الجديد"); return; }
+                            await fetch("/api/Users", {
+                                method: "POST",
+                                headers: { "Content-Type": "application/json" },
+                                body: JSON.stringify({ userName, password, role })
+                            });
+                        }
+
+                        document.getElementById("uName").value = "";
+                        document.getElementById("uPass").value = "";
+                        loadUsers();
+                    };
+
+                    const logoutBtn = document.getElementById("logout");
+                    if (logoutBtn) logoutBtn.onclick = async () => {
+                        await fetch("/api/Auth/logout", { method: "POST" });
+                        location.replace("/login/login.html");
+                    };
+
+                    (async () => {
+                        const res = await fetch("/api/Auth/me");
+                        if (res.status === 401) { location.replace("/login/login.html"); return; }
+                        const me = await res.json();
+                        const userEl = document.getElementById("userName");
+                        if (userEl) userEl.textContent = me.userName;
+                    })();
+
+                    loadUsers();
+                })();
+    </script>
+</body>
+</html>

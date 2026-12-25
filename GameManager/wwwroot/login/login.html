@@ -1,0 +1,150 @@
+﻿<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>تسجيل الدخول - AhramGame</title>
+    <script src="/js/theme.js"></script>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Tahoma, Arial, sans-serif;
+            background: #f4f6f5;
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .login {
+            background: #fff;
+            width: 340px;
+            padding: 32px;
+            border-radius: 14px;
+            box-shadow: 0 6px 24px rgba(0,0,0,.08);
+            text-align: center;
+        }
+
+            .login h1 {
+                margin: 0 0 24px;
+                font-size: 1.4rem;
+                color: #1e3a8a;
+            }
+
+            .login label {
+                display: block;
+                text-align: right;
+                margin-bottom: 6px;
+                color: #374151;
+                font-size: .9rem;
+            }
+
+            .login input {
+                width: 100%;
+                padding: 10px 12px;
+                margin-bottom: 16px;
+                border: 1px solid #d1d5db;
+                border-radius: 8px;
+                font-size: 1rem;
+                font-weight: 700;
+                font-family: Tahoma, Arial, sans-serif;
+            }
+
+
+            .login button {
+                width: 100%;
+                padding: 11px;
+                background: #1e3a8a;
+                color: #fff;
+                border: 0;
+                border-radius: 8px;
+                font-size: 1rem;
+                cursor: pointer;
+            }
+
+                .login button:hover {
+                    background: #16305f;
+                }
+
+        #msg {
+            color: #991b1b;
+            min-height: 1.2em;
+            margin-top: 10px;
+            font-size: .9rem;
+        }
+    </style>
+</head>
+<body>
+    <form class="login" id="loginForm" autocomplete="off">
+        <h1>AhramGame</h1>
+        <label>اسم المستخدم</label>
+        <input id="userName" autocomplete="off" value="">
+        <label>كلمة المرور</label>
+        <input id="password" type="password" autocomplete="new-password" value="">
+        <button type="submit">دخول</button>
+        <p id="msg"></p>
+    </form>
+
+    <script>
+                // @ts-nocheck
+                (function () {
+                    /** @param {string} id @returns {HTMLInputElement} */
+                    function asInput(id) { return /** @type {HTMLInputElement} */ (document.getElementById(id)); }
+                    /** @param {string} id @returns {HTMLElement} */
+                    function asEl(id) { return /** @type {HTMLElement} */ (document.getElementById(id)); }
+
+                    // إذا النظام ماتفعل بعد (ماكو مستخدمين)، روح لصفحة التفعيل
+                    (async () => {
+                        try {
+                            const res = await fetch("/api/Setup/status");
+                            if (res.ok) {
+                                const d = await res.json();
+                                if (d.needsSetup) { location.replace("/setup/setup.html"); return; }
+                            }
+                        } catch (e) { /* استمر بعرض صفحة الدخول */ }
+                    })();
+
+                    // يفرغ الخانتين فور فتح الصفحة، حتى لو المتصفح حاول يعبيهن تلقائي من حفظ سابق
+                    // (كروم أحياناً يعبي الحقول بعد تحميل الصفحة بلحظة، فنعيد التفريغ كذا مرة)
+                    function clearLoginFields() {
+                        asInput("userName").value = "";
+                        asInput("password").value = "";
+                    }
+                    window.addEventListener("pageshow", clearLoginFields);
+                    clearLoginFields();
+                    setTimeout(clearLoginFields, 50);
+                    setTimeout(clearLoginFields, 300);
+                    setTimeout(clearLoginFields, 800);
+
+                    const form = asEl("loginForm");
+                    form.addEventListener("submit", async (e) => {
+                        e.preventDefault();
+                        const userName = asInput("userName").value.trim();
+                        const password = asInput("password").value;
+                        const msg = asEl("msg");
+                        msg.textContent = "";
+
+                        try {
+                            const res = await fetch("/api/Auth/login", {
+                                method: "POST",
+                                headers: { "Content-Type": "application/json" },
+                                body: JSON.stringify({ userName, password })
+                            });
+                            const text = await res.text();
+                            if (res.ok) {
+                                location.href = "/home/home.html";
+                            } else {
+                                msg.textContent = "خطأ (" + res.status + "): " + text;
+                            }
+                        } catch (err) {
+                            msg.textContent = "تعذر الاتصال: " + err;
+                        }
+                    });
+                })();
+    </script>
+</body>
+</html>

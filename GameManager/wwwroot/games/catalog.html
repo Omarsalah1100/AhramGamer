@@ -1,0 +1,442 @@
+﻿<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>قسم الألعاب - AhramGame</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: 'Segoe UI', Tahoma, Arial, sans-serif;
+            font-weight: 600;
+            display: flex;
+            height: 100vh;
+            background: #f4f6f5;
+        }
+
+        aside {
+            width: 220px;
+            background: #1e3a8a;
+            color: #fff;
+            display: flex;
+            flex-direction: column;
+            padding: 20px 0;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 24px;
+        }
+
+            .brand img {
+                width: 36px;
+                height: 36px;
+                border-radius: 8px;
+            }
+
+            .brand span {
+                font-size: 1.1rem;
+                font-weight: 700;
+            }
+
+        aside a {
+            color: #fff;
+            text-decoration: none;
+            padding: 14px 20px;
+            display: block;
+        }
+
+            aside a:hover, aside a.active {
+                background: rgba(255,255,255,.15);
+            }
+
+        .who {
+            text-align: center;
+            margin: 0 0 10px;
+            opacity: .85;
+        }
+
+        #logout {
+            margin: 0 20px;
+            padding: 10px;
+            background: rgba(255,255,255,.15);
+            color: #fff;
+            border: 0;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+            #logout:hover {
+                background: rgba(255,255,255,.25);
+            }
+
+        main {
+            flex: 1;
+            display: flex;
+            overflow: hidden;
+        }
+
+        /* يمين: الفئات */
+        .categories {
+            width: 400px;
+            background: #fff;
+            border-left: 1px solid #e5e7eb;
+            padding: 16px;
+            overflow-y: auto;
+        }
+
+        .addBox {
+            display: flex;
+            gap: 6px;
+            margin-bottom: 14px;
+        }
+
+            .addBox input {
+                flex: 1;
+                padding: 8px;
+                border: 1px solid #d1d5db;
+                border-radius: 8px;
+                font-family: inherit;
+            }
+
+            .addBox button {
+                padding: 8px 14px;
+                background: #1e3a8a;
+                color: #fff;
+                border: 0;
+                border-radius: 8px;
+                cursor: pointer;
+                font-weight: 700;
+            }
+
+        .catRow {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 10px 12px;
+            border-radius: 8px;
+            margin-bottom: 6px;
+            cursor: pointer;
+            background: #f4f6f5;
+        }
+
+            .catRow.active {
+                background: #dbeafe;
+                color: #1e3a8a;
+                font-weight: 700;
+            }
+
+            .catRow .name {
+                flex: 1;
+            }
+
+            .catRow button {
+                border: 0;
+                background: none;
+                cursor: pointer;
+                font-size: 1rem;
+                padding: 2px 6px;
+            }
+
+        /* الوسط: ألعاب الفئة */
+        .gamesPanel {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+        }
+
+            .gamesPanel .placeholder {
+                color: #9ca3af;
+                text-align: center;
+                margin-top: 60px;
+                font-size: 1.1rem;
+            }
+
+        .gameAddBox {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 16px;
+            background: #fff;
+            padding: 14px;
+            border-radius: 10px;
+            box-shadow: 0 3px 10px rgba(0,0,0,.05);
+        }
+
+            .gameAddBox input {
+                padding: 8px;
+                border: 1px solid #d1d5db;
+                border-radius: 8px;
+                font-family: inherit;
+            }
+
+                .gameAddBox input.name {
+                    flex: 1;
+                }
+
+                .gameAddBox input.price {
+                    width: 110px;
+                }
+
+            .gameAddBox button {
+                padding: 8px 16px;
+                background: #1e3a8a;
+                color: #fff;
+                border: 0;
+                border-radius: 8px;
+                cursor: pointer;
+                font-weight: 700;
+            }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: #fff;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        th, td {
+            padding: 10px 12px;
+            text-align: center;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        th {
+            background: #f4f6f5;
+        }
+
+        td button {
+            border: 0;
+            background: none;
+            cursor: pointer;
+            font-size: .95rem;
+            padding: 4px 8px;
+            border-radius: 6px;
+        }
+
+            td button.edit {
+                color: #1e3a8a;
+            }
+
+            td button.del {
+                color: #991b1b;
+            }
+    </style>
+</head>
+<body>
+    <aside>
+        <div class="brand">
+            <img src="/images/logo.jpg" alt="logo">
+            <span>AhramGame</span>
+        </div>
+        <a href="/home/home.html">الرئيسية</a>
+        <a class="active" href="/games/games.html">الألعاب</a>
+        <a href="/reports/salesreport.html">التقارير</a>
+        <a href="/reports/activitylog.html">سجل الحركات</a>
+        <a href="/users/users.html">المستخدمين</a>
+        <a href="/settings/settings.html">الإعدادات</a>
+        <div style="flex:1"></div>
+        <p id="userName" class="who"></p>
+        <button id="logout">تسجيل الخروج</button>
+    </aside>
+
+    <main>
+        <div class="categories" id="categoriesCol">
+            <div class="addBox">
+                <input type="text" id="newCatName" placeholder="اسم فئة جديدة">
+                <button id="addCatBtn">إضافة</button>
+            </div>
+            <div id="catList"></div>
+        </div>
+
+        <div class="gamesPanel" id="gamesPanel">
+            <p class="placeholder">اختر فئة من اليمين لإدارة ألعابها</p>
+        </div>
+    </main>
+
+    <script>
+                // @ts-nocheck
+                (function () {
+                    let categories = [];
+                    let games = [];
+                    let activeCategoryId = null;
+                    let editingGameId = null;
+
+                    async function loadCategories() {
+                        const res = await fetch("/api/Games/categories");
+                        if (res.status === 401) { location.replace("/login/login.html"); return; }
+                        categories = await res.json();
+                        renderCategories();
+                    }
+
+                    function renderCategories() {
+                        const list = document.getElementById("catList");
+                        list.innerHTML = "";
+                        categories.forEach(c => {
+                            const row = document.createElement("div");
+                            row.className = "catRow" + (c.id === activeCategoryId ? " active" : "");
+                            row.innerHTML = `
+                                <span class="name">${c.name}</span>
+                                <button class="renameCat" data-id="${c.id}" data-name="${c.name}">✏️</button>
+                                <button class="delCat" data-id="${c.id}">🗑️</button>
+                            `;
+                            row.querySelector(".name").onclick = () => selectCategory(c.id);
+                            list.appendChild(row);
+                        });
+
+                        list.querySelectorAll(".renameCat").forEach(btn => {
+                            btn.onclick = async (e) => {
+                                e.stopPropagation();
+                                const id = Number(btn.dataset.id);
+                                const current = btn.dataset.name;
+                                const newName = prompt("اسم الفئة الجديد:", current);
+                                if (!newName) return;
+                                await fetch("/api/Games/categories/" + id, {
+                                    method: "PUT",
+                                    headers: { "Content-Type": "application/json" },
+                                    body: JSON.stringify({ name: newName })
+                                });
+                                loadCategories();
+                            };
+                        });
+
+                        list.querySelectorAll(".delCat").forEach(btn => {
+                            btn.onclick = async (e) => {
+                                e.stopPropagation();
+                                const id = Number(btn.dataset.id);
+                                if (!confirm("حذف هذه الفئة؟ (سيتم إخفاؤها فقط)")) return;
+                                await fetch("/api/Games/categories/" + id, { method: "DELETE" });
+                                if (activeCategoryId === id) {
+                                    activeCategoryId = null;
+                                    document.getElementById("gamesPanel").innerHTML = '<p class="placeholder">اختر فئة من اليمين لإدارة ألعابها</p>';
+                                }
+                                loadCategories();
+                            };
+                        });
+                    }
+
+                    document.getElementById("addCatBtn").onclick = async () => {
+                        const input = document.getElementById("newCatName");
+                        const name = input.value.trim();
+                        if (!name) return;
+                        await fetch("/api/Games/categories", {
+                            method: "POST",
+                            headers: { "Content-Type": "application/json" },
+                            body: JSON.stringify({ name })
+                        });
+                        input.value = "";
+                        loadCategories();
+                    };
+
+                    async function selectCategory(categoryId) {
+                        activeCategoryId = categoryId;
+                        editingGameId = null;
+                        renderCategories();
+                        await loadGames();
+                    }
+
+                    async function loadGames() {
+                        const res = await fetch("/api/Games/byCategory/" + activeCategoryId);
+                        games = await res.json();
+                        renderGamesPanel();
+                    }
+
+                    function renderGamesPanel() {
+                        const panel = document.getElementById("gamesPanel");
+                        panel.innerHTML = `
+                            <div class="gameAddBox">
+                                <input type="text" class="name" id="gameName" placeholder="اسم اللعبة">
+                                <input type="number" class="price" id="gamePrice" placeholder="السعر">
+                                <button id="saveGameBtn">إضافة</button>
+                            </div>
+                            <table>
+                                <thead><tr><th>اللعبة</th><th>السعر</th><th></th></tr></thead>
+                                <tbody id="gamesRows"></tbody>
+                            </table>
+                        `;
+
+                        const tbody = document.getElementById("gamesRows");
+                        games.forEach(g => {
+                            const tr = document.createElement("tr");
+                            tr.innerHTML = `
+                                <td>${g.name}</td>
+                                <td>${g.price}</td>
+                                <td>
+                                    <button class="edit" data-id="${g.id}">تعديل</button>
+                                    <button class="del" data-id="${g.id}">حذف</button>
+                                </td>
+                            `;
+                            tbody.appendChild(tr);
+                        });
+
+                        tbody.querySelectorAll(".edit").forEach(btn => {
+                            btn.onclick = () => {
+                                const id = Number(btn.dataset.id);
+                                const g = games.find(x => x.id === id);
+                                if (!g) return;
+                                editingGameId = id;
+                                document.getElementById("gameName").value = g.name;
+                                document.getElementById("gamePrice").value = g.price;
+                                document.getElementById("saveGameBtn").textContent = "حفظ التعديل";
+                            };
+                        });
+
+                        tbody.querySelectorAll(".del").forEach(btn => {
+                            btn.onclick = async () => {
+                                const id = Number(btn.dataset.id);
+                                if (!confirm("حذف هذه اللعبة؟")) return;
+                                await fetch("/api/Games/games/" + id, { method: "DELETE" });
+                                loadGames();
+                            };
+                        });
+
+                        document.getElementById("saveGameBtn").onclick = async () => {
+                            const name = document.getElementById("gameName").value.trim();
+                            const price = Number(document.getElementById("gamePrice").value);
+                            if (!name || !price) return;
+
+                            if (editingGameId) {
+                                await fetch("/api/Games/games/" + editingGameId, {
+                                    method: "PUT",
+                                    headers: { "Content-Type": "application/json" },
+                                    body: JSON.stringify({ categoryId: activeCategoryId, name, price })
+                                });
+                                editingGameId = null;
+                            } else {
+                                await fetch("/api/Games/games", {
+                                    method: "POST",
+                                    headers: { "Content-Type": "application/json" },
+                                    body: JSON.stringify({ categoryId: activeCategoryId, name, price })
+                                });
+                            }
+                            loadGames();
+                        };
+                    }
+
+                    const logoutBtn = document.getElementById("logout");
+                    if (logoutBtn) logoutBtn.onclick = async () => {
+                        await fetch("/api/Auth/logout", { method: "POST" });
+                        location.replace("/login/login.html");
+                    };
+
+                    (async () => {
+                        const res = await fetch("/api/Auth/me");
+                        if (res.status === 401) { location.replace("/login/login.html"); return; }
+                        const me = await res.json();
+                        const userEl = document.getElementById("userName");
+                        if (userEl) userEl.textContent = me.userName;
+                    })();
+
+                    loadCategories();
+                })();
+    </script>
+</body>
+</html>

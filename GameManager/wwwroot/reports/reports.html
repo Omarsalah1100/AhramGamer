@@ -1,0 +1,150 @@
+﻿<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>التقارير - AhramGame</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: 'Segoe UI', Tahoma, Arial, sans-serif;
+            font-weight: 600;
+            display: flex;
+            height: 100vh;
+            background: #f4f6f5;
+        }
+
+        aside {
+            width: 220px;
+            background: #1e3a8a;
+            color: #fff;
+            display: flex;
+            flex-direction: column;
+            padding: 20px 0;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 24px;
+        }
+
+            .brand img {
+                width: 36px;
+                height: 36px;
+                border-radius: 8px;
+            }
+
+            .brand span {
+                font-size: 1.1rem;
+                font-weight: 700;
+            }
+
+        aside a {
+            color: #fff;
+            text-decoration: none;
+            padding: 14px 20px;
+            display: block;
+        }
+
+            aside a:hover, aside a.active {
+                background: rgba(255,255,255,.15);
+            }
+
+        .who {
+            text-align: center;
+            margin: 0 0 10px;
+            opacity: .85;
+        }
+
+        #logout {
+            margin: 0 20px;
+            padding: 10px;
+            background: rgba(255,255,255,.15);
+            color: #fff;
+            border: 0;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+            #logout:hover {
+                background: rgba(255,255,255,.25);
+            }
+
+        main {
+            flex: 1;
+            display: flex;
+            justify-content: flex-start;
+            align-items: flex-start;
+            gap: 20px;
+            padding: 30px;
+        }
+
+        .card {
+            width: 260px;
+            padding: 40px 20px;
+            background: #fff;
+            border-radius: 14px;
+            box-shadow: 0 6px 24px rgba(0,0,0,.08);
+            text-align: center;
+            cursor: pointer;
+            border: 0;
+            font-family: inherit;
+            font-weight: 700;
+            font-size: 1.1rem;
+            color: #1e3a8a;
+        }
+
+            .card:hover {
+                box-shadow: 0 10px 30px rgba(0,0,0,.14);
+            }
+    </style>
+</head>
+<body>
+    <aside>
+        <div class="brand">
+            <img src="/images/logo.jpg" alt="logo">
+            <span>AhramGame</span>
+        </div>
+        <a href="/home/home.html">الرئيسية</a>
+        <a href="/games/games.html">الألعاب</a>
+        <a class="active" href="/reports/reports.html">التقارير</a>
+        <a href="/users/users.html">المستخدمين</a>
+        <a href="/settings/settings.html">الإعدادات</a>
+        <div style="flex:1"></div>
+        <p id="userName" class="who"></p>
+        <button id="logout">تسجيل الخروج</button>
+    </aside>
+
+    <main>
+        <button class="card" onclick="location.href='/reports/salesreport.html'">تقرير المبيعات</button>
+        <button class="card" onclick="location.href='/reports/activitylog.html'">سجل الحركات</button>
+    </main>
+
+    <script>
+        // @ts-nocheck
+        (function () {
+            const logoutBtn = document.getElementById("logout");
+            if (logoutBtn) logoutBtn.onclick = async () => {
+                await fetch("/api/Auth/logout", { method: "POST" });
+                location.replace("/login/login.html");
+            };
+
+            (async () => {
+                const res = await fetch("/api/Auth/me");
+                if (res.status === 401) { location.replace("/login/login.html"); return; }
+                const me = await res.json();
+                const userEl = document.getElementById("userName");
+                if (userEl) userEl.textContent = me.userName;
+            })();
+        })();
+    </script>
+</body>
+</html>
